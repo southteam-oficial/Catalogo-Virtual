@@ -371,6 +371,20 @@ main {
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
+.new-tag {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: var(--red);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  text-transform: uppercase;
+  box-shadow: 0 4px 12px rgba(227, 6, 19, 0.45);
+}
 .card-quick-act {
   position: absolute;
   bottom: 12px;
@@ -1442,7 +1456,7 @@ footer b { color: #fff; }
       <div class="hero-highlights">
         <div class="hero-chip">
           <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-          36 Páginas de Equipamentos
+          37 Páginas de Equipamentos
         </div>
         <div class="hero-chip">
           <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
@@ -1465,12 +1479,12 @@ footer b { color: #fff; }
 
     <!-- HERO 3D CARD -->
     <div class="hero-card-3d">
-      <div class="card-stack" onclick="openProductModal(3)">
+      <div class="card-stack" onclick="openProductModal(0)">
         <div class="card-stack-badge">
           <div class="pulse-dot"></div>
-          Destaque · Luva Mextec
+          Lançamento · Luva Thunder
         </div>
-        <img src="pages/page-03.jpg?v=2" alt="South Team Mextec">
+        <img src="pages/page-02.jpg?v=20261201" alt="South Team Thunder">
       </div>
     </div>
   </div>
@@ -1557,7 +1571,7 @@ footer b { color: #fff; }
   <div class="flipbook-view">
     <button class="sheet-nav-btn prev" onclick="flipPage(-1)">‹</button>
     <div class="flipbook-page-wrap" id="flipbookWrap" onclick="openCurrentFlipProduct()">
-      <img id="flipbookImg" src="pages/page-01.jpg" alt="Catálogo South Team">
+      <img id="flipbookImg" src="pages/page-01.jpg?v=20261201" alt="Catálogo South Team">
     </div>
     <button class="sheet-nav-btn next" onclick="flipPage(1)">›</button>
   </div>
@@ -1666,6 +1680,7 @@ function openGeneralContactModal() {
   openSellerModal('Olá! Gostaria de tirar dúvidas sobre os produtos, pronta entrega e condições do catálogo South Team Atacado 2026.');
 }
 
+const IMG_VER = '20261201';
 const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
 let PRODUCTS = [];
@@ -1673,10 +1688,10 @@ let activeCategory = 'Todos';
 let currentProductIndex = 0;
 let selectedOptionIndex = 0;
 let flipbookCurrentPage = 1;
-let cart = JSON.parse(localStorage.getItem('st_wholesale_cart') || '[]');
+let cart = JSON.parse(localStorage.getItem('st_wholesale_cart_v2') || '[]');
 
 // Fetch products.json
-fetch('products.json')
+fetch(`products.json?v=${IMG_VER}`)
   .then(res => res.json())
   .then(data => {
     PRODUCTS = data;
@@ -1725,7 +1740,7 @@ function renderProducts() {
   });
 
   const stats = document.getElementById('catalogStats');
-  stats.innerHTML = `Mostrando <b>${filtered.length}</b> modelos de <b>36</b> páginas do catálogo.`;
+  stats.innerHTML = `Mostrando <b>${filtered.length}</b> modelos de <b>${PRODUCTS.length}</b> páginas do catálogo.`;
 
   const grid = document.getElementById('productGrid');
   if (filtered.length === 0) {
@@ -1743,7 +1758,8 @@ function renderProducts() {
       <div class="product-card" onclick="openProductModal(${pIndex})">
         <div class="card-media">
           <span class="page-tag">Pág. ${p.page}</span>
-          <img src="pages/page-${pageNum}.jpg" alt="${p.name}" loading="lazy">
+          ${p.isNew ? '<span class="new-tag">NOVO</span>' : ''}
+          <img src="pages/page-${pageNum}.jpg?v=${IMG_VER}" alt="${p.name}" loading="lazy">
           <div class="card-quick-act">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
           </div>
@@ -1773,7 +1789,7 @@ function openProductModal(index) {
   const p = PRODUCTS[index];
   const pageNum = String(p.page).padStart(2, '0');
 
-  document.getElementById('modalSheetImg').src = `pages/page-${pageNum}.jpg`;
+  document.getElementById('modalSheetImg').src = `pages/page-${pageNum}.jpg?v=${IMG_VER}`;
   document.getElementById('modalPageBadge').textContent = `Página ${p.page} de 39`;
   document.getElementById('modalCategory').textContent = p.category;
   document.getElementById('modalTitle').textContent = p.name;
@@ -1927,7 +1943,7 @@ function adicionarAoOrcamento() {
   }
 
   items.forEach(item => {
-    const key = `${p.page}-${opt.art}-${item.size}`;
+    const key = `${p.page}-${opt.art}-${opt.name}-${item.size}`;
     const existing = cart.find(c => c.key === key);
     if (existing) {
       existing.qty += item.qty;
@@ -1964,7 +1980,7 @@ function closeCart() {
 }
 
 function saveCart() {
-  localStorage.setItem('st_wholesale_cart', JSON.stringify(cart));
+  localStorage.setItem('st_wholesale_cart_v2', JSON.stringify(cart));
   updateCartUI();
 }
 
@@ -1993,7 +2009,7 @@ function updateCartUI() {
     return `
       <div class="cart-item">
         <div class="cart-item-thumb">
-          <img src="pages/page-${pageNum}.jpg" alt="${item.name}">
+          <img src="pages/page-${pageNum}.jpg?v=${IMG_VER}" alt="${item.name}">
         </div>
         <div class="cart-item-info">
           <div class="cart-item-title">${item.name} · ${item.size}</div>
@@ -2107,7 +2123,7 @@ function flipPage(delta) {
 
 function updateFlipbookView() {
   const pageNum = String(flipbookCurrentPage).padStart(2, '0');
-  document.getElementById('flipbookImg').src = `pages/page-${pageNum}.jpg`;
+  document.getElementById('flipbookImg').src = `pages/page-${pageNum}.jpg?v=${IMG_VER}`;
   document.getElementById('flipbookPageLabel').textContent = `Página ${flipbookCurrentPage} de 39`;
 
   document.querySelectorAll('.thumb-btn').forEach((btn, i) => {
@@ -2122,7 +2138,7 @@ function initFlipbookThumbs() {
     const pageNum = String(i).padStart(2, '0');
     html += `
       <button class="thumb-btn ${i === 1 ? 'active' : ''}" onclick="goToFlipPage(${i})">
-        <img src="pages/page-${pageNum}.jpg" alt="Pág ${i}" loading="lazy">
+        <img src="pages/page-${pageNum}.jpg?v=${IMG_VER}" alt="Pág ${i}" loading="lazy">
       </button>
     `;
   }
